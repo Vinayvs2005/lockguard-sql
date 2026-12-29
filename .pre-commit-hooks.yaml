@@ -1,0 +1,7 @@
+- id: lockguard-sql
+  name: lockguard-sql migration check
+  description: Check SQL, Alembic, Django, and Prisma migrations for table-locking DDL and zero-downtime risks.
+  entry: lockguard check
+  language: python
+  types_or: [sql, python]
+  files: (migrations|versions)/.*\.py$|\.sql$

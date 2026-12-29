@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lockguard-sql"
+version = "0.1.0"
+description = "Zero-dependency offline SQL migration risk analyzer that catches table-locking DDL and generates safe expand-and-contract rewrites."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Vinay", email = "vinayvs2005@users.noreply.github.com" }]
+keywords = [
+    "sql",
+    "migrations",
+    "postgresql",
+    "mysql",
+    "zero-downtime",
+    "database",
+    "linter",
+    "alembic",
+    "django",
+    "prisma",
+    "sarif",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+lockguard = "lockguard.cli:main"
+lockguard-sql = "lockguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Vinayvs2005/lockguard-sql"
+Repository = "https://github.com/Vinayvs2005/lockguard-sql"
+Issues = "https://github.com/Vinayvs2005/lockguard-sql/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.lockguard]
+dialect = "postgres"
+pg_version = 15
+fail_on = "high"
+require_lock_timeout = true
+ignore_paths = ["examples/unsafe_*.sql", "examples/alembic_sample.py", "examples/django_sample.py"]

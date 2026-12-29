@@ -1,0 +1,65 @@
+name: "LockGuard SQL Migration Check"
+description: "Offline zero-downtime SQL migration risk analyzer with lock impact badges, SARIF output, and safe expand-and-contract rewrites."
+author: "Vinayvs2005"
+
+branding:
+  icon: "shield"
+  color: "orange"
+
+inputs:
+  path:
+    description: "Directory or file path to analyze"
+    required: false
+    default: "."
+  dialect:
+    description: "SQL dialect (postgres or mysql)"
+    required: false
+    default: "postgres"
+  pg-version:
+    description: "Target PostgreSQL major version (e.g. 14, 15, 16)"
+    required: false
+    default: "15"
+  fail-on:
+    description: "Minimum severity to exit non-zero (low, medium, high, critical, none)"
+    required: false
+    default: "high"
+  format:
+    description: "Output format (text, json, sarif, markdown)"
+    required: false
+    default: "text"
+  changed-since:
+    description: "Git ref to only analyze newly changed/added migration files (e.g. origin/main)"
+    required: false
+    default: ""
+  output:
+    description: "Optional file path to write formatted report (useful for SARIF)"
+    required: false
+    default: ""
+
+outputs:
+  risk-score:
+    description: "Highest risk score across analyzed files (0-100)"
+    value: ${{ steps.run.outputs.risk_score }}
+  findings-count:
+    description: "Total number of findings"
+    value: ${{ steps.run.outputs.findings_count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Run lockguard-sql
+      id: run
+      shell: bash
+      run: |
+        ARGS=("check" "${{ inputs.path }}" "--dialect" "${{ inputs.dialect }}" "--pg-version" "${{ inputs.pg-version }}" "--fail-on" "${{ inputs.fail-on }}" "--format" "${{ inputs.format }}")
+        if [ -n "${{ inputs.changed-since }}" ]; then
+          ARGS+=("--changed-since" "${{ inputs.changed-since }}")
+        fi
+        if [ -n "${{ inputs.output }}" ]; then
+          ARGS+=("--output" "${{ inputs.output }}")
+        fi
+        PYTHONPATH="${{ github.action_path }}/src" python3 -m lockguard "${ARGS[@]}"
